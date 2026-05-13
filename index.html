@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Исторический калькулятор | НИУ ВШЭ</title>
+    <link rel="icon" href="img/hse_logo_64.png" type="image/png">
+    <style>
+        :root {
+            --hse-blue: #234B9B;
+            --hse-dark-blue: #0F2D69;
+            --bg-gray: #f4f7f9;
+            --text-dark: #222;
+            --hse-gray: #adb5bd;
+        }
+
+        body {
+            font-family: "HSE Sans", "Arial", sans-serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-image: linear-gradient(rgba(244, 247, 249, 0.8), rgba(244, 247, 249, 0.8)), 
+                              url('img/back.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+        }
+
+        .container {
+            background: #fff;
+            padding: 40px;
+            border-radius: 2px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            max-width: 550px;
+            width: 90%;
+            border-top: 6px solid var(--hse-blue);
+            display: flex;
+            flex-direction: column;
+            min-height: 580px;
+            box-sizing: border-box;
+            position: relative; /* Для позиционирования логотипа */
+        }
+
+        /* ЛОГОТИП В УГЛУ (как на image_3a3790.jpg) */
+        .hse-logo-top {
+            position: absolute;
+            top: 30px;
+            right: 40px;
+            width: 60px; /* Настройте размер под ваш файл */
+            height: auto;
+            opacity: 0.9;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            border-bottom: 1px solid #eee;
+            width: 70%; /* Чтобы не перекрывать логотип */
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 10px 5px;
+            font-family: "HSE Sans", sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            color: #999;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            color: var(--hse-blue);
+            border-bottom: 2px solid var(--hse-blue);
+        }
+
+        .tab-content {
+            display: none;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .tab-content.active {
+            display: flex;
+        }
+
+        h1 {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--hse-blue);
+            margin: 0 0 25px 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-section {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #888;
+            text-transform: uppercase;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+            font-family: "HSE Sans", sans-serif;
+            box-sizing: border-box;
+            background-color: #fafafa;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .main-btn {
+            width: 100%;
+            padding: 16px;
+            background-color: var(--hse-blue);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 10px;
+        }
+
+        .main-btn:hover {
+            background-color: var(--hse-dark-blue);
+        }
+
+        #result-box, #indict-result {
+            margin-top: 25px;
+            padding: 20px;
+            background: #f0f4f8;
+            border-radius: 4px;
+            border-left: 4px solid var(--hse-blue);
+            display: none;
+        }
+
+        .result-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--hse-blue);
+            margin-top: 5px;
+        }
+
+        .info-text {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #555;
+            margin-bottom: 20px;
+        }
+
+        .footer-logo {
+            margin-top: auto;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--hse-gray);
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- ЛОГОТИП ВШЭ (Укажите имя вашего файла вместо hse_logo.png) -->
+    <img src="img/hse_logo.png" alt="НИУ ВШЭ" class="hse-logo-top">
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="openTab(event, 'converter')">Конвертер дат</button>
+        <button class="tab-btn" onclick="openTab(event, 'indicts')">Словарь индиктов</button>
+    </div>
+
+    <!-- Вкладка: Конвертер -->
+    <div id="converter" class="tab-content active">
+        <h1>Перевод дат</h1>
+        <div class="form-section">
+            <label>Год от сотворения мира</label>
+            <input type="number" id="yearSM" value="6745">
+        </div>
+        <div class="form-section">
+            <label>Используемая эра</label>
+            <select id="era">
+                <option value="5508">Византийская (5508)</option>
+                <option value="5500">Антиохийская (5500)</option>
+                <option value="5501">Александрийская (5501)</option>
+                <option value="5504">Староболгарская (5504)</option>
+                <option value="5505">Ультравизантийская (5505)</option>
+            </select>
+        </div>
+        <div class="grid">
+            <div class="form-section">
+                <label>Месяц</label>
+                <select id="month">
+                    <option value="1">Январь</option><option value="2">Февраль</option>
+                    <option value="3" selected>Март</option><option value="4">Апрель</option>
+                    <option value="5">Май</option><option value="6">Июнь</option>
+                    <option value="7">Июль</option><option value="8">Август</option>
+                    <option value="9">Сентябрь</option><option value="10">Октябрь</option>
+                    <option value="11">Ноябрь</option><option value="12">Декабрь</option>
+                </select>
+            </div>
+            <div class="form-section">
+                <label>Календарный стиль</label>
+                <select id="style">
+                    <option value="march">Мартовский</option>
+                    <option value="ultramarch">Ультрамартовский</option>
+                    <option value="sept">Сентябрьский</option>
+                </select>
+            </div>
+        </div>
+        <button class="main-btn" onclick="calculateDate()">Выполнить перевод</button>
+        <div id="result-box">
+            <div style="font-size: 11px; font-weight: 700; color: #777;">ИТОГОВАЯ ДАТА:</div>
+            <div id="finalDate" class="result-value"></div>
+        </div>
+    </div>
+
+    <!-- Вкладка: Индикты -->
+    <div id="indicts" class="tab-content">
+        <h1>Индикты</h1>
+        <p class="info-text">
+            Индикт — это порядковый номер года в 15-летнем цикле. Для расчета введите год от Сотворения мира.
+        </p>
+        <div class="form-section">
+            <label>Год от сотворения мира</label>
+            <input type="number" id="indictYear" placeholder="Например: 6360">
+        </div>
+        <button class="main-btn" onclick="calculateIndict()">Рассчитать индикт</button>
+        <div id="indict-result">
+            <div style="font-size: 11px; font-weight: 700; color: #777;">РЕЗУЛЬТАТ:</div>
+            <div id="indictValue" class="result-value"></div>
+            <p id="indictNote" style="font-size: 12px; color: #666; margin-top: 10px;"></p>
+        </div>
+    </div>
+
+    <div class="footer-logo">
+        НИУ ВШЭ <span style="color: #eee; margin: 0 5px;">|</span> Исторический калькулятор
+    </div>
+</div>
+
+<script>
+    function openTab(evt, tabName) {
+        const contents = document.getElementsByClassName("tab-content");
+        for (let i = 0; i < contents.length; i++) {
+            contents[i].classList.remove("active");
+        }
+        const buttons = document.getElementsByClassName("tab-btn");
+        for (let i = 0; i < buttons.length; i++) {
+            buttons[i].classList.remove("active");
+        }
+        document.getElementById(tabName).classList.add("active");
+        evt.currentTarget.classList.add("active");
+    }
+
+    function calculateDate() {
+        const S = parseInt(document.getElementById('yearSM').value);
+        const E = parseInt(document.getElementById('era').value);
+        const month = parseInt(document.getElementById('month').value);
+        const style = document.getElementById('style').value;
+        let X = 0;
+
+        if (style === 'sept') {
+            X = (month >= 9) ? S - (E + 1) : S - E;
+        } else if (style === 'march') {
+            X = (month <= 2) ? S - (E - 1) : S - E;
+        } else if (style === 'ultramarch') {
+        // Ультрамартовский: Янв-Фев вычитаем E (5508), Март-Дек вычитаем E+1 (5509)
+            X = (month <= 2) ? S - E : S - (E + 1);
+        }
+
+        document.getElementById('result-box').style.display = 'block';
+        document.getElementById('finalDate').innerText = X + " г. н.э.";
+    }
+
+    function calculateIndict() {
+        const year = parseInt(document.getElementById('indictYear').value);
+        if (!year) return;
+        let indict = year % 15;
+        if (indict === 0) indict = 15;
+        document.getElementById('indict-result').style.display = 'block';
+        document.getElementById('indictValue').innerText = indict + "-й индикт";
+        document.getElementById('indictNote').innerText = "Индикт года " + year + " рассчитывается как остаток от деления на 15.";
+    }
+</script>
+
+</body>
+</html>
