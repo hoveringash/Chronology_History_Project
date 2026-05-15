@@ -39,17 +39,16 @@
             border-top: 6px solid var(--hse-blue);
             display: flex;
             flex-direction: column;
-            min-height: 580px;
+            min-height: 650px;
             box-sizing: border-box;
-            position: relative; /* Для позиционирования логотипа */
+            position: relative;
         }
 
-        /* ЛОГОТИП В УГЛУ (как на image_3a3790.jpg) */
         .hse-logo-top {
             position: absolute;
             top: 30px;
             right: 40px;
-            width: 60px; /* Настройте размер под ваш файл */
+            width: 60px;
             height: auto;
             opacity: 0.9;
         }
@@ -59,7 +58,7 @@
             gap: 15px;
             margin-bottom: 30px;
             border-bottom: 1px solid #eee;
-            width: 70%; /* Чтобы не перекрывать логотип */
+            width: 70%;
         }
 
         .tab-btn {
@@ -102,6 +101,16 @@
 
         .form-section {
             margin-bottom: 20px;
+            transition: opacity 0.3s ease;
+        }
+
+        #custom-era-container {
+            display: none;
+            margin-top: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 4px;
+            border: 1px dashed var(--hse-blue);
         }
 
         label {
@@ -122,6 +131,11 @@
             font-family: "HSE Sans", sans-serif;
             box-sizing: border-box;
             background-color: #fafafa;
+        }
+
+        select:disabled, input:disabled {
+            background-color: #f0f0f0;
+            cursor: not-allowed;
         }
 
         .grid {
@@ -189,7 +203,6 @@
 <body>
 
 <div class="container">
-    <!-- ЛОГОТИП ВШЭ (Укажите имя вашего файла вместо hse_logo.png) -->
     <img src="img/hse_logo.png" alt="НИУ ВШЭ" class="hse-logo-top">
 
     <div class="tabs">
@@ -197,41 +210,48 @@
         <button class="tab-btn" onclick="openTab(event, 'indicts')">Словарь индиктов</button>
     </div>
 
-    <!-- Вкладка: Конвертер -->
     <div id="converter" class="tab-content active">
         <h1>Перевод дат</h1>
         <div class="form-section">
             <label>Год от сотворения мира</label>
             <input type="number" id="yearSM" placeholder="Например: 6745">
         </div>
+        
         <div class="form-section">
             <label>Используемая эра</label>
-            <select id="era">
+            <select id="era" onchange="toggleCustomEra()">
                 <option value="5508">Византийская (5508)</option>
                 <option value="5500">Антиохийская (5500)</option>
                 <option value="5501">Александрийская (5501)</option>
                 <option value="5504">Староболгарская (5504)</option>
                 <option value="5505">Ультравизантийская (5505)</option>
+                <option value="custom">-- Другая (ввести вручную) --</option>
             </select>
+
+            <div id="custom-era-container">
+                <label>Значение вашей эры (лет)</label>
+                <input type="number" id="customEraValue" placeholder="Например: 5509">
+            </div>
         </div>
+
         <div class="grid">
             <div class="form-section">
                 <label>Месяц</label>
                 <select id="month">
                     <option value="1">Январь</option><option value="2">Февраль</option>
-                    <option value="3" selected>Март</option><option value="4">Апрель</option>
+                    <option value="3">Март</option><option value="4">Апрель</option>
                     <option value="5">Май</option><option value="6">Июнь</option>
                     <option value="7">Июль</option><option value="8">Август</option>
-                    <option value="9">Сентябрь</option><option value="10">Октябрь</option>
+                    <option value="9" selected>Сентябрь</option><option value="10">Октябрь</option>
                     <option value="11">Ноябрь</option><option value="12">Декабрь</option>
                 </select>
             </div>
             <div class="form-section">
                 <label>Календарный стиль</label>
                 <select id="style">
+                    <option value="sept">Сентябрьский</option>
                     <option value="march">Мартовский</option>
                     <option value="ultramarch">Ультрамартовский</option>
-                    <option value="sept">Сентябрьский</option>
                 </select>
             </div>
         </div>
@@ -242,21 +262,53 @@
         </div>
     </div>
 
-    <!-- Вкладка: Индикты -->
     <div id="indicts" class="tab-content">
         <h1>Индикты</h1>
         <p class="info-text">
-            Индикт — это порядковый номер года в 15-летнем цикле. Для расчета введите год от Сотворения мира.
+            Индикт — это порядковый номер года в 15-летнем цикле. Выберите эру, введите год и месяц для точного расчета с учетом календарных сдвигов византийского новолетия.
         </p>
-        <div class="form-section">
-            <label>Год от сотворения мира</label>
-            <input type="number" id="indictYear" placeholder="Например: 6360">
+        
+        <div class="grid">
+            <div class="form-section">
+                <label>Тип эры</label>
+                <select id="indictEraType" onchange="toggleIndictStyle()">
+                    <option value="sm">От Сотворения мира</option>
+                    <option value="rh">От Рождества Христова</option>
+                </select>
+            </div>
+            <div class="form-section">
+                <label>Год</label>
+                <input type="number" id="indictYear" placeholder="Например: 6360">
+            </div>
         </div>
+
+        <div class="grid">
+            <div class="form-section">
+                <label>Месяц</label>
+                <select id="indictMonth">
+                    <option value="1">Январь</option><option value="2">Февраль</option>
+                    <option value="3">Март</option><option value="4">Апрель</option>
+                    <option value="5">Май</option><option value="6">Июнь</option>
+                    <option value="7">Июль</option><option value="8">Август</option>
+                    <option value="9" selected>Сентябрь</option><option value="10">Октябрь</option>
+                    <option value="11">Ноябрь</option><option value="12">Декабрь</option>
+                </select>
+            </div>
+            <div class="form-section" id="indictStyleSection">
+                <label>Календарный стиль</label>
+                <select id="indictStyle">
+                    <option value="sept">Сентябрьский</option>
+                    <option value="march">Мартовский</option>
+                    <option value="ultramarch">Ультрамартовский</option>
+                </select>
+            </div>
+        </div>
+
         <button class="main-btn" onclick="calculateIndict()">Рассчитать индикт</button>
         <div id="indict-result">
             <div style="font-size: 11px; font-weight: 700; color: #777;">РЕЗУЛЬТАТ:</div>
             <div id="indictValue" class="result-value"></div>
-            <p id="indictNote" style="font-size: 12px; color: #666; margin-top: 10px;"></p>
+            <p id="indictNote" style="font-size: 12px; color: #666; margin-top: 10px; line-height: 1.5;"></p>
         </div>
     </div>
 
@@ -279,11 +331,55 @@
         evt.currentTarget.classList.add("active");
     }
 
+    function toggleCustomEra() {
+        const eraSelect = document.getElementById('era');
+        const customContainer = document.getElementById('custom-era-container');
+        if (eraSelect.value === 'custom') {
+            customContainer.style.display = 'block';
+        } else {
+            customContainer.style.display = 'none';
+        }
+    }
+
+    function toggleIndictStyle() {
+        const eraType = document.getElementById('indictEraType').value;
+        const styleSelect = document.getElementById('indictStyle');
+        const styleSection = document.getElementById('indictStyleSection');
+        const yearInput = document.getElementById('indictYear');
+        
+        if (eraType === 'rh') {
+            styleSelect.disabled = true;
+            styleSection.style.opacity = '0.4';
+            yearInput.placeholder = "Например: 1380";
+        } else {
+            styleSelect.disabled = false;
+            styleSection.style.opacity = '1';
+            yearInput.placeholder = "Например: 6360";
+        }
+    }
+
     function calculateDate() {
         const S = parseInt(document.getElementById('yearSM').value);
-        const E = parseInt(document.getElementById('era').value);
         const month = parseInt(document.getElementById('month').value);
         const style = document.getElementById('style').value;
+        
+        let E;
+        const eraSelect = document.getElementById('era');
+        if (eraSelect.value === 'custom') {
+            E = parseInt(document.getElementById('customEraValue').value);
+            if (isNaN(E)) {
+                alert("Пожалуйста, введите числовое значение для эры.");
+                return;
+            }
+        } else {
+            E = parseInt(eraSelect.value);
+        }
+
+        if (isNaN(S)) {
+            alert("Пожалуйста, введите год.");
+            return;
+        }
+
         let X = 0;
 
         if (style === 'sept') {
@@ -291,7 +387,6 @@
         } else if (style === 'march') {
             X = (month <= 2) ? S - (E - 1) : S - E;
         } else if (style === 'ultramarch') {
-        // Ультрамартовский: Янв-Фев вычитаем E (5508), Март-Дек вычитаем E+1 (5509)
             X = (month <= 2) ? S - E : S - (E + 1);
         }
 
@@ -300,13 +395,58 @@
     }
 
     function calculateIndict() {
+        const eraType = document.getElementById('indictEraType').value;
         const year = parseInt(document.getElementById('indictYear').value);
-        if (!year) return;
-        let indict = year % 15;
-        if (indict === 0) indict = 15;
+        const month = parseInt(document.getElementById('indictMonth').value);
+        const style = document.getElementById('indictStyle').value;
+
+        if (isNaN(year)) {
+            alert("Пожалуйста, введите год для расчета индикта.");
+            return;
+        }
+
+        let calcYear = year;
+        let explanation = "";
+
+        if (eraType === 'rh') {
+            // Переводим нашу эру в стандартный византийский год от С.М. (сентябрьский стиль)
+            // Византийский год меняется 1 сентября.
+            if (month >= 9) {
+                calcYear = year + 5509;
+                explanation = "Для эры от Р.Х. в осенние месяцы (сентябрь-декабрь) византийский год равен: Год + 5509.";
+            } else {
+                calcYear = year + 5508;
+                explanation = "Для эры от Р.Х. в месяцы с января по август византийский год равен: Год + 5508.";
+            }
+        } else {
+            // Для эры от Сотворения мира приводим разные стили к единому базовому византийскому (сентябрьскому) году
+            if (style === 'sept') {
+                explanation = "В сентябрьском стиле календарный год полностью совпадает с индиктовым циклом.";
+                // calcYear остается без изменений
+            } else if (style === 'march') {
+                if (month >= 9 || month <= 2) {
+                    calcYear = year + 1;
+                    explanation = "В мартовском стиле с сентября по февраль византийский год опережает мартовский на единицу.";
+                } else {
+                    explanation = "В мартовском стиле с марта по август номер византийского года совпадает с мартовским.";
+                }
+            } else if (style === 'ultramarch') {
+                if (month >= 9 || month <= 2) {
+                    explanation = "В ультрамартовском стиле с сентября по февраль номер года численно совпадает с византийским.";
+                } else {
+                    calcYear = year - 1;
+                    explanation = "В ультрамартовском стиле с марта по август календарный год опережает византийский на единицу.";
+                }
+            }
+        }
+
+        // Вычисляем индикт по базовой византийской формуле
+        let indict = calcYear % 15;
+        if (indict <= 0) indict += 15; // Корректная обработка нуля и отрицательных смещений
+
         document.getElementById('indict-result').style.display = 'block';
         document.getElementById('indictValue').innerText = indict + "-й индикт";
-        document.getElementById('indictNote').innerText = "Индикт года " + year + " рассчитывается как остаток от деления на 15.";
+        document.getElementById('indictNote').innerText = explanation + " Полученный византийский год (" + calcYear + ") делится на 15. Остаток " + (calcYear % 15 === 0 ? 15 : calcYear % 15) + " определяет индикт.";
     }
 </script>
 
