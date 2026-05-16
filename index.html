@@ -151,10 +151,6 @@
             -webkit-appearance: none;
             width: 20px !important;
             height: 20px !important;
-            /* max-width: 15px !important;
-            max-height: 15px !important;
-            min-width: 15px !important;
-            min-height: 15px !important; */
             border: 2px solid var(--hse-gray);
             border-radius: 3px;
             background-color: #fff;
@@ -385,6 +381,7 @@
                     <option value="7">Июль</option><option value="8">Август</option>
                     <option value="9" selected>Сентябрь</option><option value="10">Октябрь</option>
                     <option value="11">Ноябрь</option><option value="12">Декабрь</option>
+                    <option value="unknown">Неизвестен</option>
                 </select>
             </div>
             <div class="form-section">
@@ -548,7 +545,7 @@
 
     function calculateDate() {
         const S = parseInt(document.getElementById('yearSM').value);
-        const month = parseInt(document.getElementById('month').value);
+        const monthVal = document.getElementById('month').value;
         const style = document.getElementById('style').value;
         
         let E;
@@ -568,18 +565,35 @@
             return;
         }
 
-        let X = 0;
-
-        if (style === 'sept') {
-            X = (month >= 9) ? S - (E + 1) : S - E;
-        } else if (style === 'march') {
-            X = (month <= 2) ? S - (E - 1) : S - E;
-        } else if (style === 'ultramarch') {
-            X = (month <= 2) ? S - E : S - (E + 1);
-        }
-
         document.getElementById('result-box').style.display = 'block';
-        document.getElementById('finalDate').innerText = X + " г. н.э.";
+
+        if (monthVal === 'unknown') {
+            let X1 = 0, X2 = 0;
+            if (style === 'sept') {
+                X1 = S - (E + 1);
+                X2 = S - E;
+            } else if (style === 'march') {
+                X1 = S - E;
+                X2 = S - (E - 1);
+            } else if (style === 'ultramarch') {
+                X1 = S - (E + 1);
+                X2 = S - E;
+            }
+            document.getElementById('finalDate').innerText = X1 + " или " + X2 + " г. н.э.";
+        } else {
+            const month = parseInt(monthVal);
+            let X = 0;
+
+            if (style === 'sept') {
+                X = (month >= 9) ? S - (E + 1) : S - E;
+            } else if (style === 'march') {
+                X = (month <= 2) ? S - (E - 1) : S - E;
+            } else if (style === 'ultramarch') {
+                X = (month <= 2) ? S - E : S - (E + 1);
+            }
+
+            document.getElementById('finalDate').innerText = X + " г. н.э.";
+        }
     }
 
     function calculateIndict() {
