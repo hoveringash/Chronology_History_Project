@@ -58,7 +58,15 @@
             gap: 15px;
             margin-bottom: 30px;
             border-bottom: 1px solid #eee;
-            width: 70%;
+            width: 100%;
+            max-width: 350px; /* Линия не пойдет дальше этой ширины и не заденет логотип */
+            overflow-x: auto;
+            /* Скрытие полосы прокрутки для аккуратного вида на мобильных */
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none; 
+        }
+        .tabs::-webkit-scrollbar {
+            display: none;
         }
 
         .tab-btn {
@@ -66,13 +74,14 @@
             border: none;
             padding: 10px 5px;
             font-family: "HSE Sans", sans-serif;
-            font-size: 12px;
+            font-size: 11px; /* Слегка уменьшил, чтобы вкладки не переносились на вторую строку */
             font-weight: 700;
             color: #999;
             cursor: pointer;
             text-transform: uppercase;
             letter-spacing: 1px;
             transition: all 0.3s;
+            white-space: nowrap;
         }
 
         .tab-btn.active {
@@ -122,7 +131,70 @@
             text-transform: uppercase;
         }
 
-        select, input {
+        /* Контейнер для чекбокса */
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #333;
+            text-transform: none;
+            font-weight: 600;
+            margin-bottom: 15px;
+            user-select: none;
+        }
+
+        /* ИСПРАВЛЕНО: Стили только для самого квадратика чекбокса (15px) */
+        .checkbox-label input[type="checkbox"] {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 20px !important;
+            height: 20px !important;
+            /* max-width: 15px !important;
+            max-height: 15px !important;
+            min-width: 15px !important;
+            min-height: 15px !important; */
+            border: 2px solid var(--hse-gray);
+            border-radius: 3px;
+            background-color: #fff;
+            cursor: pointer;
+            display: grid;
+            place-content: center;
+            transition: all 0.2s ease-in-out;
+            margin: 0 !important;
+            padding: 0 !important;
+            flex-shrink: 0;
+            box-sizing: border-box;
+        }
+
+        .checkbox-label input[type="checkbox"]:hover {
+            border-color: var(--hse-blue);
+        }
+
+        .checkbox-label input[type="checkbox"]:checked {
+            background-color: var(--hse-blue);
+            border-color: var(--hse-blue);
+        }
+
+        /* Маленькая белая галочка под размер 15px */
+        .checkbox-label input[type="checkbox"]::before {
+            content: "";
+            width: 6px;
+            height: 4px;
+            border-left: 2px solid white;
+            border-bottom: 2px solid white;
+            transform: rotate(-45deg) translate(0px, -1px);
+            scale: 0;
+            transition: transform 0.1s ease-in-out;
+        }
+
+        .checkbox-label input[type="checkbox"]:checked::before {
+            scale: 1;
+        }
+
+        /* ИСПРАВЛЕНО: input теперь нацелен только на текстовые поля ввода, чтобы не ломать чекбокс */
+        select, input[type="number"] {
             width: 100%;
             padding: 12px;
             border: 1px solid #ddd;
@@ -133,7 +205,7 @@
             background-color: #fafafa;
         }
 
-        select:disabled, input:disabled {
+        select:disabled, input[type="number"]:disabled {
             background-color: #f0f0f0;
             cursor: not-allowed;
         }
@@ -187,6 +259,35 @@
             margin-bottom: 20px;
         }
 
+        /* Новые стили для контейнеров со схемами */
+        .schema-container {
+            margin-bottom: 25px;
+            padding: 10px;
+            border: 1px solid #eee;
+            border-radius: 4px;
+            background: #fafafa;
+            text-align: center;
+        }
+
+        .schema-img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 2px;
+            background-color: #e9ecef;
+            min-height: 150px;
+            object-fit: contain;
+        }
+
+        .schema-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: #666;
+            margin-top: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
         .footer-logo {
             margin-top: auto;
             padding-top: 20px;
@@ -198,6 +299,45 @@
             text-transform: uppercase;
             letter-spacing: 1.5px;
         }
+
+        /* ==========================================================================
+           МЕДИА-ЗАПРОС ДЛЯ СМАРТФОНОВ (Экран меньше 576px)
+           ========================================================================== */
+        @media (max-width: 575px) {
+            body {
+                padding: 10px 0; /* Чтобы карточка не прилипала к краям экрана сверху/снизу */
+                align-items: flex-start; /* Удобный скролл на маленьких экранах */
+            }
+
+            .container {
+                padding: 25px 20px; /* Сужаем внутренние поля, чтобы дать больше места контенту */
+                min-height: auto; /* Убираем фиксированную высоту, контент сам растянет блок */
+                width: 95%;
+            }
+
+            .hse-logo-top {
+                position: relative;
+                top: 0;
+                right: 0;
+                margin-bottom: 20px;
+                width: 50px; /* Чуть уменьшаем логотип */
+            }
+
+            .tabs {
+                max-width: 100%; /* Позволяем табам занимать всю доступную ширину */
+                margin-bottom: 20px;
+            }
+
+            .grid {
+                grid-template-columns: 1fr; /* Перестраиваем двухколоночные поля в одну колонку */
+                gap: 0; /* Вместо общего gap используем стандартный margin секций */
+            }
+
+            h1 {
+                font-size: 18px; /* Уменьшаем заголовки, чтобы они не переносились некрасиво */
+                margin-bottom: 15px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -208,6 +348,7 @@
     <div class="tabs">
         <button class="tab-btn active" onclick="openTab(event, 'converter')">Конвертер дат</button>
         <button class="tab-btn" onclick="openTab(event, 'indicts')">Словарь индиктов</button>
+        <button class="tab-btn" onclick="openTab(event, 'schemas')">Схемы</button>
     </div>
 
     <div id="converter" class="tab-content active">
@@ -225,7 +366,7 @@
                 <option value="5501">Александрийская (5501)</option>
                 <option value="5504">Староболгарская (5504)</option>
                 <option value="5505">Ультравизантийская (5505)</option>
-                <option value="custom">-- Другая (ввести вручную) --</option>
+                <option value="custom">— Другая (ввести вручную) —</option>
             </select>
 
             <div id="custom-era-container">
@@ -268,6 +409,13 @@
             Индикт — это порядковый номер года в 15-летнем цикле. Выберите эру, введите год и месяц для точного расчета с учетом календарных сдвигов византийского новолетия.
         </p>
         
+        <div class="form-section">
+            <label class="checkbox-label">
+                <input type="checkbox" id="indictSimpleMode" onchange="toggleIndictStyle()" checked>
+                Упрощенный расчет (только по номеру года)
+            </label>
+        </div>
+
         <div class="grid">
             <div class="form-section">
                 <label>Тип эры</label>
@@ -283,7 +431,7 @@
         </div>
 
         <div class="grid">
-            <div class="form-section">
+            <div class="form-section" id="indictMonthSection">
                 <label>Месяц</label>
                 <select id="indictMonth">
                     <option value="1">Январь</option><option value="2">Февраль</option>
@@ -312,12 +460,34 @@
         </div>
     </div>
 
+    <!-- Вкладка Схемы -->
+    <div id="schemas" class="tab-content">
+        <h1>Схемы расчетов</h1>
+        <p class="info-text">
+            Полезные материалы для верификации соотношений календарных стилей и поиска индиктов.
+        </p>
+        
+        <div class="schema-container">
+            <img src="img/main_scheme.jpg" alt="Схема соотношения стилей" class="schema-img">
+            <div class="schema-title">Схема 1. Соотношение календарных стилей</div>
+        </div>
+
+        <div class="schema-container">
+            <img src="img/indicts.jpg" alt="Схема индиктных циклов" class="schema-img">
+            <div class="schema-title">Схема 2. Расчет индикта</div>
+        </div>
+    </div>
+
     <div class="footer-logo">
         НИУ ВШЭ <span style="color: #eee; margin: 0 5px;">|</span> Исторический калькулятор
     </div>
 </div>
 
 <script>
+    document.addEventListener("DOMContentLoaded", function() {
+        toggleIndictStyle();
+    });
+
     function openTab(evt, tabName) {
         const contents = document.getElementsByClassName("tab-content");
         for (let i = 0; i < contents.length; i++) {
@@ -343,18 +513,36 @@
 
     function toggleIndictStyle() {
         const eraType = document.getElementById('indictEraType').value;
+        const isSimpleMode = document.getElementById('indictSimpleMode').checked;
+        
         const styleSelect = document.getElementById('indictStyle');
         const styleSection = document.getElementById('indictStyleSection');
+        const monthSelect = document.getElementById('indictMonth');
+        const monthSection = document.getElementById('indictMonthSection');
         const yearInput = document.getElementById('indictYear');
         
         if (eraType === 'rh') {
-            styleSelect.disabled = true;
-            styleSection.style.opacity = '0.4';
             yearInput.placeholder = "Например: 1380";
         } else {
-            styleSelect.disabled = false;
-            styleSection.style.opacity = '1';
             yearInput.placeholder = "Например: 6360";
+        }
+
+        if (isSimpleMode) {
+            styleSelect.disabled = true;
+            styleSection.style.opacity = '0.4';
+            monthSelect.disabled = true;
+            monthSection.style.opacity = '0.4';
+        } else {
+            monthSelect.disabled = false;
+            monthSection.style.opacity = '1';
+            
+            if (eraType === 'rh') {
+                styleSelect.disabled = true;
+                styleSection.style.opacity = '0.4';
+            } else {
+                styleSelect.disabled = false;
+                styleSection.style.opacity = '1';
+            }
         }
     }
 
@@ -399,6 +587,7 @@
         const year = parseInt(document.getElementById('indictYear').value);
         const month = parseInt(document.getElementById('indictMonth').value);
         const style = document.getElementById('indictStyle').value;
+        const isSimpleMode = document.getElementById('indictSimpleMode').checked;
 
         if (isNaN(year)) {
             alert("Пожалуйста, введите год для расчета индикта.");
@@ -408,45 +597,49 @@
         let calcYear = year;
         let explanation = "";
 
-        if (eraType === 'rh') {
-            // Переводим нашу эру в стандартный византийский год от С.М. (сентябрьский стиль)
-            // Византийский год меняется 1 сентября.
-            if (month >= 9) {
-                calcYear = year + 5509;
-                explanation = "Для эры от Р.Х. в осенние месяцы (сентябрь-декабрь) византийский год равен: Год + 5509.";
-            } else {
+        if (isSimpleMode) {
+            if (eraType === 'rh') {
                 calcYear = year + 5508;
-                explanation = "Для эры от Р.Х. в месяцы с января по август византийский год равен: Год + 5508.";
+                explanation = "В упрощенном режиме для эры от Р.Х. базовый византийский год рассчитывается как: Год + 5508 без учета месяцев.";
+            } else {
+                explanation = "В упрощенном режиме номер года от Сотворения мира используется напрямую, без поправок на стили и месяцы.";
             }
         } else {
-            // Для эры от Сотворения мира приводим разные стили к единому базовому византийскому (сентябрьскому) году
-            if (style === 'sept') {
-                explanation = "В сентябрьском стиле календарный год полностью совпадает с индиктовым циклом.";
-                // calcYear остается без изменений
-            } else if (style === 'march') {
-                if (month >= 9 || month <= 2) {
-                    calcYear = year + 1;
-                    explanation = "В мартовском стиле с сентября по февраль византийский год опережает мартовский на единицу.";
+            if (eraType === 'rh') {
+                if (month >= 9) {
+                    calcYear = year + 5509;
+                    explanation = "Для эры от Р.Х. в осенние месяцы (сентябрь-декабрь) византийский год равен: Год + 5509.";
                 } else {
-                    explanation = "В мартовском стиле с марта по август номер византийского года совпадает с мартовским.";
+                    calcYear = year + 5508;
+                    explanation = "Для эры от Р.Х. в месяцы с января по август византийский год равен: Год + 5508.";
                 }
-            } else if (style === 'ultramarch') {
-                if (month >= 9 || month <= 2) {
-                    explanation = "В ультрамартовском стиле с сентября по февраль номер года численно совпадает с византийским.";
-                } else {
-                    calcYear = year - 1;
-                    explanation = "В ультрамартовском стиле с марта по август календарный год опережает византийский на единицу.";
+            } else {
+                if (style === 'sept') {
+                    explanation = "В сентябрьском стиле календарный год полностью совпадает с индиктовым циклом.";
+                } else if (style === 'march') {
+                    if (month >= 9 || month <= 2) {
+                        calcYear = year + 1;
+                        explanation = "В мартовском стиле с сентября по февраль византийский год опережает мартовский на единицу.";
+                    } else {
+                        explanation = "В мартовском стиле с марта по август номер византийского года совпадает с мартовским.";
+                    }
+                } else if (style === 'ultramarch') {
+                    if (month >= 9 || month <= 2) {
+                        explanation = "В ультрамартовском стиле с сентября по февраль номер года численно совпадает с византийским.";
+                    } else {
+                        calcYear = year - 1;
+                        explanation = "В ультрамартовском стиле с марта по август календарный год опережает византийский на единицу.";
+                    }
                 }
             }
         }
 
-        // Вычисляем индикт по базовой византийской формуле
         let indict = calcYear % 15;
-        if (indict <= 0) indict += 15; // Корректная обработка нуля и отрицательных смещений
+        if (indict <= 0) indict += 15; 
 
         document.getElementById('indict-result').style.display = 'block';
         document.getElementById('indictValue').innerText = indict + "-й индикт";
-        document.getElementById('indictNote').innerText = explanation + " Полученный византийский год (" + calcYear + ") делится на 15. Остаток " + (calcYear % 15 === 0 ? 15 : calcYear % 15) + " определяет индикт.";
+        document.getElementById('indictNote').innerText = explanation + " Полученный расчетный год (" + calcYear + ") делится на 15. Остаток " + (calcYear % 15 === 0 ? 15 : calcYear % 15) + " определяет индикт.";
     }
 </script>
 
